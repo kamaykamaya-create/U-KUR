@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>U-Kur — UMKM Siap KUR</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#C8102E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="U-Kur">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #EBF0F5;
+    --bg-elev: #F4F7FB;
+    --text: #1E293B;
+    --muted: #64748B;
+    --border: rgba(255,255,255,0.75);
+    --sh-out: 7px 7px 15px #C8D2DE, -7px -7px 15px #FFFFFF;
+    --sh-sm: 4px 4px 9px #C8D2DE, -4px -4px 9px #FFFFFF;
+    --sh-in: inset 4px 4px 8px #C8D2DE, inset -4px -4px 8px #FFFFFF;
+    --accent: #0F2557;
+    --accent-soft: rgba(15, 37, 87, 0.12);
+    --accent-2: #D4AF37;
+    --ok: #059669;
+    --warn: #D97706;
+    --bad: #DC2626;
+    --r: 18px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #171D26;
+    --bg-elev: #1F2632;
+    --text: #F1F5F9;
+    --muted: #94A3B8;
+    --border: rgba(255,255,255,0.06);
+    --sh-out: 7px 7px 15px #0E1218, -7px -7px 15px #222B38;
+    --sh-sm: 4px 4px 9px #0E1218, -4px -4px 9px #222B38;
+    --sh-in: inset 4px 4px 8px #0E1218, inset -4px -4px 8px #222B38;
+  }
+
+  [data-color="navy"]    { --accent: #0F2557; --accent-soft: rgba(15,37,87,0.14);   --accent-2: #D4AF37; }
+  [data-color="emerald"] { --accent: #047857; --accent-soft: rgba(4,120,87,0.14);   --accent-2: #10B981; }
+  [data-color="royal"]   { --accent: #1D4ED8; --accent-soft: rgba(29,78,216,0.14);  --accent-2: #38BDF8; }
+  [data-color="amber"]   { --accent: #B45309; --accent-soft: rgba(180,83,9,0.14);   --accent-2: #F59E0B; }
+  [data-color="crimson"] { --accent: #BE123C; --accent-soft: rgba(190,18,60,0.14);  --accent-2: #FB7185; }
+  [data-color="cyan"]    { --accent: #0E7490; --accent-soft: rgba(14,116,144,0.14); --accent-2: #06B6D4; }
+  [data-color="slate"]   { --accent: #334155; --accent-soft: rgba(51,65,85,0.16);   --accent-2: #64748B; }
+  [data-color="merahputih"] { --accent: #C8102E; --accent-soft: rgba(200,16,46,0.13); --accent-2: #FF5A5F; }
+  [data-theme="light"][data-color="merahputih"] {
+    --bg: #FFF9F9; --bg-elev: #FFFFFF; --text: #1A1A1A; --muted: #6B5B5E;
+    --sh-out: 7px 7px 15px #EBD5D6, -7px -7px 15px #FFFFFF;
+    --sh-sm: 4px 4px 9px #EBD5D6, -4px -4px 9px #FFFFFF;
+    --sh-in: inset 4px 4px 8px #EBD5D6, inset -4px -4px 8px #FFFFFF;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    transition: background .25s, color .25s;
+  }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--bg);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+  }
+  .brand-row { display: flex; align-items: center; gap: 11px; }
+  .icon-btn {
+    width: 42px; height: 42px; border-radius: 13px; border: 1px solid var(--border);
+    background: var(--bg); box-shadow: var(--sh-sm);
+    color: var(--text); display: grid; place-items: center; cursor: pointer;
+    font-size: 18px; transition: .15s;
+  }
+  .icon-btn:active { box-shadow: var(--sh-in); transform: scale(.97); }
+  .app-title { font-weight: 900; font-size: 16.5px; letter-spacing: -.2px; color: var(--accent); }
+  [data-theme="dark"] .app-title { color: #F8FAFC; }
+  .app-sub { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+
+  .overlay {
+    position: fixed; inset: 0; background: rgba(10,15,25,.48);
+    backdrop-filter: blur(3px); z-index: 60;
+    opacity: 0; pointer-events: none; transition: .25s;
+  }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; left: 0; bottom: 0; width: 295px; max-width: 84vw;
+    background: var(--bg); z-index: 70; padding: 18px 16px;
+    transform: translateX(-105%); transition: transform .28s cubic-bezier(.22,1,.36,1);
+    overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
+    box-shadow: 10px 0 30px rgba(0,0,0,.18);
+  }
+  .drawer.open { transform: translateX(0); }
+
+  .drawer-brand {
+    display: flex; align-items: center; gap: 12px; padding: 12px;
+    border-radius: var(--r); box-shadow: var(--sh-in);
+  }
+  .brand-badge {
+    width: 46px; height: 46px; border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff; font-weight: 900; font-size: 15px;
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+
+  .nav-list { display: flex; flex-direction: column; gap: 8px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 11px;
+    padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border);
+    background: var(--bg); box-shadow: var(--sh-sm);
+    color: var(--text); font-weight: 600; font-size: 13.5px;
+    cursor: pointer; text-align: left; transition: .15s;
+  }
+  .nav-item.active {
+    background: var(--accent); color: #fff; box-shadow: 0 6px 14px var(--accent-soft);
+  }
+
+  .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; padding: 6px 2px; }
+  .swatch {
+    width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff;
+    box-shadow: var(--sh-sm); cursor: pointer;
+  }
+  .swatch.active { outline: 2.5px solid var(--text); outline-offset: 2px; }
+
+  .container { max-width: 780px; margin: 0 auto; padding: 16px 15px 90px; }
+  .card {
+    background: var(--bg); border-radius: var(--r);
+    border: 1px solid var(--border); box-shadow: var(--sh-out);
+    padding: 16px; margin-bottom: 16px;
+  }
+  .card-inset {
+    background: var(--bg); border-radius: 14px;
+    box-shadow: var(--sh-in); padding: 12px 14px;
+  }
+  .dash-hero {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    border-radius: var(--r);
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 22px var(--accent-soft);
+  }
+  .sec-title {
+    font-size: 14px; font-weight: 800; margin: 0 0 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 4px 10px;
+    border-radius: 99px; background: var(--accent-soft); color: var(--accent);
+  }
+  [data-theme="dark"] .badge { color: #E2E8F0; }
+  .badge.ok { background: rgba(5,150,105,.15); color: var(--ok); }
+  .badge.warn { background: rgba(217,119,6,.15); color: var(--warn); }
+  .badge.bad { background: rgba(220,38,38,.15); color: var(--bad); }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 560px) {
+    .grid-3 { grid-template-columns: 1fr; }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .stat-box {
+    border-radius: 15px; padding: 12px; box-shadow: var(--sh-sm);
+    border: 1px solid var(--border);
+  }
+  .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .stat-val { font-size: 17px; font-weight: 800; margin-top: 3px; }
+
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; color: var(--muted); }
+  .input, select, textarea {
+    width: 100%; padding: 11px 13px; border-radius: 13px; border: 1px solid var(--border);
+    background: var(--bg); box-shadow: var(--sh-in);
+    color: var(--text); font-size: 13.5px; font-family: inherit; outline: none;
+  }
+  .btn {
+    padding: 12px 16px; border-radius: 13px; border: none;
+    background: var(--accent); color: #fff; font-weight: 700; font-size: 13.5px;
+    cursor: pointer; box-shadow: 0 6px 14px var(--accent-soft);
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn-soft {
+    padding: 10px 14px; border-radius: 13px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font-weight: 700; font-size: 13px;
+    cursor: pointer; box-shadow: var(--sh-sm);
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-soft:active { box-shadow: var(--sh-in); }
+
+  .bar-track {
+    height: 11px; border-radius: 99px; box-shadow: var(--sh-in);
+    overflow: hidden; background: var(--bg); margin: 8px 0;
+  }
+  .bar-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width .4s ease;
+  }
+
+  .dropzone {
+    border: 2px dashed var(--accent);
+    border-radius: 16px;
+    padding: 16px;
+    text-align: center;
+    background: var(--accent-soft);
+    cursor: pointer;
+    transition: .2s;
+  }
+  .dropzone.dragover {
+    transform: scale(1.01);
+    background: rgba(5, 150, 105, 0.16);
+    border-color: var(--ok);
+  }
+  .media-preview {
+    margin-top: 10px;
+    border-radius: 12px;
+    overflow: hidden;
+    max-height: 210px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0f172a;
+  }
+  .media-preview img, .media-preview video {
+    max-width: 100%;
+    max-height: 210px;
+    object-fit: contain;
+  }
+
+  .tx-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 11px 12px; border-radius: 14px; box-shadow: var(--sh-sm);
+    border: 1px solid var(--border); margin-bottom: 9px;
+  }
+  .tx-thumb {
+    width: 44px; height: 44px; border-radius: 10px; object-fit: cover;
+    background: var(--accent-soft); display: grid; place-items: center;
+    font-size: 18px; flex-shrink: 0; cursor: pointer; overflow: hidden;
+  }
+
+  .modal {
+    position: fixed; inset: 0; z-index: 90;
+    background: rgba(10,15,25,.75); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal.open { display: flex; }
+  .modal-card {
+    background: var(--bg); border-radius: 18px; max-width: 520px; width: 100%;
+    padding: 16px; box-shadow: 0 20px 40px rgba(0,0,0,.4);
+  }
+
+  /* ===== Interaksi halus ===== */
+  html { scroll-behavior: smooth; }
+  .btn, .btn-soft, .nav-item, .icon-btn, .swatch, .dropzone {
+    transition: transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s ease, background-color .22s ease, color .22s ease, border-color .22s ease;
+  }
+  .card, .card-inset, .stat-box, .tx-item, .topbar, .drawer, .drawer-brand {
+    transition: background-color .3s ease, box-shadow .3s ease, color .3s ease, border-color .3s ease;
+  }
+  @media (hover: hover) {
+    .btn:hover, .btn-soft:hover, .nav-item:hover, .icon-btn:hover, .swatch:hover { transform: translateY(-1px); }
+  }
+  .btn:active, .btn-soft:active, .nav-item:active, .icon-btn:active, .swatch:active { transform: scale(.96); }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes grow { from { width: 0; } }
+  #app.enter { animation: rise .38s cubic-bezier(.22,1,.36,1); }
+  .bar-fill { animation: grow .8s cubic-bezier(.22,1,.36,1); }
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px);
+    background: var(--text); color: var(--bg); padding: 11px 18px; border-radius: 14px;
+    font-size: 13px; font-weight: 600; max-width: 88vw; text-align: center;
+    opacity: 0; pointer-events: none; z-index: 120; box-shadow: 0 10px 24px rgba(0,0,0,.25);
+    transition: opacity .3s ease, transform .3s cubic-bezier(.22,1,.36,1);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.ok { background: var(--ok); color: #fff; }
+  .toast.bad { background: var(--bad); color: #fff; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+
+  /* ===== Gerbang masuk, panduan, pembayaran ===== */
+  body.locked .topbar, body.locked #app, body.locked .drawer, body.locked .overlay { display: none !important; }
+  .gate { position: fixed; inset: 0; z-index: 200; display: none; overflow: auto; padding: 22px 16px;
+    background: radial-gradient(900px 500px at 80% -10%, #FF5A5F55, transparent), linear-gradient(160deg, #C8102E, #6E0A1B); }
+  body.locked .gate { display: flex; }
+  .gate-wrap { margin: auto; width: min(420px, 100%); display: flex; flex-direction: column; align-items: center; gap: 16px; animation: rise .5s cubic-bezier(.22,1,.36,1); }
+  .gate-logo { width: min(60vw, 230px); border-radius: 28px; box-shadow: 0 18px 40px rgba(0,0,0,.35); }
+  .gate-card { width: 100%; background: #fff; color: #1A1A1A; border-radius: 22px; padding: 20px; box-shadow: 0 18px 40px rgba(0,0,0,.3); }
+  .gate-card h1 { font-size: 18px; margin: 0 0 4px; color: #C8102E; }
+  .gate-card p { font-size: 12.5px; color: #6B5B5E; margin: 0 0 6px; }
+  .gate-card label.gl { font-size: 12px; font-weight: 700; display: block; margin: 12px 0 5px; }
+  .gate-card input[type=tel], .gate-card input[type=password], .gate-card input[type=text] {
+    width: 100%; padding: 13px 14px; border-radius: 12px; border: 1.5px solid #E5CFD1; font-size: 16px; outline: none; background: #fff; color: #1A1A1A;
+    transition: border-color .2s, box-shadow .2s; }
+  .gate-card input:focus { border-color: #C8102E; box-shadow: 0 0 0 3px rgba(200,16,46,.15); }
+  .gate-pass { position: relative; }
+  .gate-pass button { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); background: none; border: 0; font-size: 18px; padding: 8px 10px; cursor: pointer; }
+  .gate-btn { width: 100%; margin-top: 16px; padding: 14px; border: 0; border-radius: 14px; background: linear-gradient(135deg, #C8102E, #FF5A5F);
+    color: #fff; font-weight: 800; font-size: 15px; cursor: pointer; transition: transform .2s cubic-bezier(.22,1,.36,1), box-shadow .2s, opacity .2s; box-shadow: 0 8px 18px rgba(200,16,46,.35); }
+  .gate-btn:active { transform: scale(.97); }
+  .gate-btn:disabled { opacity: .6; }
+  .gate-link { background: none; border: 0; color: #C8102E; font-size: 12px; font-weight: 700; margin-top: 12px; cursor: pointer; text-decoration: underline; }
+  .gate-foot { font-size: 11.5px; color: rgba(255,255,255,.88); text-align: center; line-height: 1.5; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .wm { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 40; }
+  .wm span { transform: rotate(-30deg); font-size: clamp(26px, 9vw, 62px); font-weight: 900; text-align: center; line-height: 1.15;
+    color: rgba(200,16,46,.16); border: 6px solid rgba(200,16,46,.16); padding: 10px 26px; border-radius: 16px; }
+  .step { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 14px; margin-bottom: 10px; background: var(--bg-elev); box-shadow: var(--sh-sm); }
+  .step-no { flex: 0 0 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; background: var(--accent-soft); color: var(--accent); }
+  .step.done .step-no { background: var(--ok); color: #fff; }
+  .step h4 { margin: 0 0 2px; font-size: 14px; }
+  .step p { margin: 0 0 8px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .pay-opt { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 12px; margin-bottom: 8px; background: var(--bg-elev); box-shadow: var(--sh-sm); font-size: 13px; font-weight: 600; cursor: pointer; }
+  .pay-opt input { accent-color: var(--accent); }
+
+  @media print {
+    body, body[data-theme="dark"] { --text: #111; --muted: #475569; --bg: #fff; }
+    @page { size: A4 portrait; margin: 12mm; }
+    body { background: #fff !important; color: #000 !important; font-size: 11.5pt; }
+    .topbar, .drawer, .overlay, .no-print, .modal { display: none !important; }
+    .container { max-width: 100%; padding: 0; margin: 0; }
+    .card, .card-inset, .stat-box, .tx-item {
+      box-shadow: none !important; border: 1px solid #CBD5E1 !important;
+      background: #fff !important; break-inside: avoid;
+    }
+    .bar-track { border: 1px solid #94A3B8; }
+    .bar-fill { background: var(--accent) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body class="locked" data-theme="light" data-color="merahputih">
+
+<div class="gate" id="gate">
+  <div class="gate-wrap">
+    <img class="gate-logo" src="icons/icon-512.png" alt="U-Kur" onerror="this.style.display='none'">
+    <form class="gate-card" onsubmit="gateSubmit(event)" autocomplete="on">
+      <h1 id="gateTitle">Masuk / Daftar U-Kur</h1>
+      <p>Membantu UMKM mempersiapkan pengajuan Kredit Usaha Rakyat (KUR).</p>
+      <label class="gl" for="gPhone">Nomor HP</label>
+      <input id="gPhone" type="tel" inputmode="tel" autocomplete="username" placeholder="08xxxxxxxxxx" oninput="gateHint()" required>
+      <label class="gl" for="gPass" id="gPassLbl">Sandi</label>
+      <div class="gate-pass">
+        <input id="gPass" type="password" maxlength="6" autocomplete="current-password" placeholder="6 karakter" required>
+        <button type="button" onclick="gateToggle()" aria-label="Tampilkan atau sembunyikan sandi">👁️</button>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12px;margin-top:12px;color:#6B5B5E;">
+        <input type="checkbox" id="gRemember" checked style="accent-color:#C8102E;"> Tetap masuk di perangkat ini
+      </label>
+      <button class="gate-btn" id="gateBtn" type="submit">Lanjut</button>
+      <div style="text-align:center;"><button class="gate-link" type="button" onclick="gateForgot()">Lupa sandi?</button></div>
+    </form>
+    <div class="gate-foot">Mendaftar gratis. Data usaha Anda disimpan di perangkat ini.</div>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="brand-row">
+    <button class="icon-btn" onclick="toggleDrawer()" aria-label="Menu">☰</button>
+    <div>
+      <div class="app-title">U-Kur</div>
+      <div class="app-sub" id="topBizSub">Rapor Kelayakan Usaha</div>
+    </div>
+  </div>
+  <div style="display:flex; gap:8px;">
+    <button class="icon-btn" onclick="go('print')" title="Cetak Rapor A4">🖨️</button>
+    <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Mode Gelap/Terang">🌙</button>
+  </div>
+</header>
+
+<div class="overlay" id="overlay" onclick="toggleDrawer()"></div>
+
+<aside class="drawer" id="drawer">
+  <div class="drawer-brand">
+    <div class="brand-badge" style="overflow:hidden;padding:0;"><img src="icons/icon-192.png" alt="U-Kur" style="width:100%;height:100%;object-fit:cover;" onerror="this.replaceWith('U-K')"></div>
+    <div>
+      <div style="font-weight:900; font-size:15.5px; color:var(--accent);">U-Kur</div>
+      <div style="font-size:12px; font-weight:700;" id="drawerBizTitle">Usaha UMKM</div>
+      <div style="font-size:11px; color:var(--muted);" id="drawerOwnerSub">Pemilik Usaha</div>
+    </div>
+  </div>
+
+  <nav class="nav-list" id="navList"></nav>
+
+  <div class="card-inset">
+    <div style="font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:6px;">🎨 Warna Antarmuka</div>
+    <div class="swatch-row" id="swatchRow"></div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:auto;">
+    <button class="btn-soft" onclick="exportBackup()">💾 Cadangkan</button>
+    <label class="btn-soft" style="cursor:pointer;">
+      📂 Pulihkan
+      <input type="file" accept=".json" onchange="importBackup(event)" hidden>
+    </label>
+  </div>
+  <button class="btn-soft" id="installBtn" style="display:none;" onclick="installPWA()">📲 Pasang Aplikasi di Layar Utama</button>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+    <button class="btn-soft" onclick="logout()">🚪 Keluar</button>
+    <button class="btn-soft" onclick="wipeData()">🗑️ Hapus Data</button>
+  </div>
+</aside>
+
+<main class="container" id="app"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal" id="payModal" onclick="closePay()">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div id="payBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="mediaModal" onclick="closeMediaModal()">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong id="modalTitle" style="font-size:14px;">Bukti Pembelanjaan</strong>
+      <button class="icon-btn" style="width:34px;height:34px;" onclick="closeMediaModal()">✕</button>
+    </div>
+    <div id="modalBody" style="text-align:center;"></div>
+    <div id="modalMeta" style="font-size:12px; color:var(--muted); margin-top:10px;"></div>
+  </div>
+</div>
+
+<script>
+let STORAGE_KEY = null;
+let currentUser = null;
+const DB_NAME = 'UKurMediaDB';
+const DB_STORE = 'proof_media';
+
+const COLORS = [
+  { id: 'merahputih', hex: 'linear-gradient(135deg,#C8102E 55%,#FFFFFF 55%)' },
+  { id: 'navy',    hex: '#0F2557' },
+  { id: 'emerald', hex: '#047857' },
+  { id: 'royal',   hex: '#1D4ED8' },
+  { id: 'amber',   hex: '#B45309' },
+  { id: 'crimson', hex: '#BE123C' },
+  { id: 'cyan',    hex: '#0E7490' },
+  { id: 'slate',   hex: '#334155' }
+];
+
+const NAV_ITEMS = [
+  { id: 'home',      icon: '📊', label: 'Dasbor U-Kur' },
+  { id: 'guide',     icon: '📘', label: 'Panduan Pengajuan' },
+  { id: 'profile',   icon: '🏪', label: 'Profil & Kartu Usaha' },
+  { id: 'cashbook',  icon: '🧾', label: 'Buku Kas & Bukti Belanja' },
+  { id: 'sim',       icon: '🧮', label: 'Simulasi Angsuran & RPC' },
+  { id: 'checklist', icon: '✅', label: 'Skor & Checklist Berkas' },
+  { id: 'print',     icon: '🖨️', label: 'Cetak Rapor & Proposal A4' }
+];
+
+const CHECKLIST_ITEMS = [
+  { id: 'ktp',      label: 'e-KTP Pemohon & Pasangan (jika menikah)', pts: 4 },
+  { id: 'kk',       label: 'Kartu Keluarga (KK) & Buku Nikah/Cerai', pts: 3 },
+  { id: 'nib',      label: 'NIB (Nomor Induk Berusaha) / SKU Kelurahan', pts: 6 },
+  { id: 'tempat',   label: 'Foto Tempat Usaha & Stok Barang Aktif', pts: 4 },
+  { id: 'rekening', label: 'Mutasi Rekening / Catatan Kas Minimal 3 Bulan', pts: 4 },
+  { id: 'npwp',     label: 'NPWP Aktif (Wajib untuk pengajuan > Rp50 Juta)', pts: 4 }
+];
+
+let state = defaultState();
+let currentTab = 'home';
+let pendingMedia = null;
+
+function defaultState() {
+  return {
+    theme: 'light',
+    color: 'merahputih',
+    colorChosen: false,
+    payment: null,
+    profile: {
+      bizName: '', ownerName: '', nik: '', nib: '', sector: '',
+      monthsActive: 0, address: '', phone: ''
+    },
+    sim: { amount: 0, tenor: 24, rate: 6 },
+    checks: { ktp: false, kk: false, nib: false, tempat: false, rekening: false, npwp: false },
+    transactions: []
+  };
+}
+
+function localISO(d = new Date()) {
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+function validNib(v) {
+  v = String(v || '').trim();
+  return /^\d+$/.test(v) ? v.length === 13 : v.length >= 5;
+}
+
+function hashStr(s) {
+  let a = 0x811c9dc5, b = 5381;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    a = Math.imul(a ^ c, 16777619) >>> 0;
+    b = (Math.imul(b, 33) + c) >>> 0;
+  }
+  return a.toString(16) + b.toString(16) + s.length.toString(16);
+}
+
+function isDuplicateProof(hash) {
+  return !!hash && state.transactions.some(t => t.proof && t.proof.hash === hash);
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let toastTimer;
+function toast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ===== Gerbang masuk (nomor HP + sandi 6 karakter) =====
+const ACC_KEY = 'ukur_accounts_v1';
+const SES_KEY = 'ukur_session_v1';
+let failN = 0, lockUntil = 0;
+
+function getAccounts() {
+  try { return JSON.parse(localStorage.getItem(ACC_KEY)) || {}; } catch (e) { return {}; }
+}
+function normPhone(v) {
+  let d = String(v || '').replace(/[^\d+]/g, '');
+  if (d.startsWith('+62')) d = '0' + d.slice(3);
+  else if (d.startsWith('62')) d = '0' + d.slice(2);
+  d = d.replace(/\D/g, '');
+  return /^08\d{8,11}$/.test(d) ? d : null;
+}
+function randomSalt() {
+  try { return [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join(''); }
+  catch (e) { return Math.random().toString(16).slice(2, 18); }
+}
+async function hashPass(salt, pass, algo) {
+  const canSubtle = !!(window.crypto && crypto.subtle);
+  algo = algo || (canSubtle ? 'p' : 'h');
+  if (algo === 'p') {
+    if (!canSubtle) throw new Error('subtle');
+    const enc = new TextEncoder();
+    const key = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(salt), iterations: 100000, hash: 'SHA-256' }, key, 256);
+    return 'p' + [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  return 'h' + hashStr(salt + '|' + pass) + hashStr(pass + '|' + salt);
+}
+function gateHint() {
+  const ph = normPhone(document.getElementById('gPhone').value);
+  const has = ph && getAccounts()[ph];
+  document.getElementById('gateTitle').textContent = has ? 'Masuk ke U-Kur' : (ph ? 'Buat Akun U-Kur' : 'Masuk / Daftar U-Kur');
+  document.getElementById('gateBtn').textContent = has ? 'Masuk' : (ph ? 'Daftar & Masuk' : 'Lanjut');
+  document.getElementById('gPassLbl').textContent = has ? 'Sandi' : (ph ? 'Buat sandi (6 karakter bebas)' : 'Sandi');
+  document.getElementById('gPass').setAttribute('autocomplete', has ? 'current-password' : 'new-password');
+}
+function gateToggle() {
+  const i = document.getElementById('gPass');
+  i.type = i.type === 'password' ? 'text' : 'password';
+}
+async function gateSubmit(e) {
+  e.preventDefault();
+  const ph = normPhone(document.getElementById('gPhone').value);
+  const pass = document.getElementById('gPass').value;
+  if (!ph) { toast('Nomor HP tidak valid. Contoh: 081234567890.', 'bad'); return; }
+  if (pass.length !== 6) { toast('Sandi harus tepat 6 karakter.', 'bad'); return; }
+  if (Date.now() < lockUntil) { toast('Terlalu banyak percobaan. Tunggu ' + Math.ceil((lockUntil - Date.now()) / 1000) + ' detik.', 'bad'); return; }
+  const btn = document.getElementById('gateBtn');
+  btn.disabled = true;
+  try {
+    const accs = getAccounts();
+    let isNew = false;
+    if (accs[ph]) {
+      const hash = await hashPass(accs[ph].salt, pass, accs[ph].h[0]);
+      if (hash !== accs[ph].h) {
+        failN++;
+        if (failN >= 5) { lockUntil = Date.now() + 30000; failN = 0; }
+        toast('Sandi salah.', 'bad');
+        return;
+      }
+      failN = 0;
+    } else {
+      const salt = randomSalt();
+      accs[ph] = { salt, h: await hashPass(salt, pass), created: Date.now() };
+      localStorage.setItem(ACC_KEY, JSON.stringify(accs));
+      isNew = true;
+    }
+    try {
+      localStorage.removeItem(SES_KEY); sessionStorage.removeItem(SES_KEY);
+      (document.getElementById('gRemember').checked ? localStorage : sessionStorage).setItem(SES_KEY, ph);
+    } catch (err) {}
+    startApp(ph, isNew);
+  } catch (err) {
+    toast('Tidak bisa memproses sandi di peramban ini. Gunakan Chrome/Safari terbaru.', 'bad');
+  } finally {
+    btn.disabled = false;
+  }
+}
+function gateForgot() {
+  const ph = normPhone(document.getElementById('gPhone').value);
+  if (!ph) { toast('Isi nomor HP yang terdaftar terlebih dahulu.', 'bad'); return; }
+  const accs = getAccounts();
+  if (!accs[ph]) { toast('Nomor ini belum terdaftar. Silakan buat sandi baru.', 'bad'); return; }
+  if (!confirm('Sandi tidak bisa dipulihkan karena data hanya tersimpan di perangkat ini.\n\nHapus akun dan data nomor ' + ph + ' dari perangkat ini, lalu buat sandi baru?\n(File Cadangan, bila ada, dapat dipulihkan setelah masuk.)')) return;
+  wipeUser(ph);
+  delete accs[ph];
+  localStorage.setItem(ACC_KEY, JSON.stringify(accs));
+  document.getElementById('gPass').value = '';
+  gateHint();
+  toast('Akun dihapus. Silakan buat sandi baru.', 'ok');
+}
+function wipeUser(ph) {
+  try {
+    const raw = localStorage.getItem('ukur_data_' + ph);
+    if (raw) {
+      const s = JSON.parse(raw);
+      (s.transactions || []).forEach(t => { if (t.proof && t.proof.mediaId) deleteMediaFromDB(t.proof.mediaId).catch(() => {}); });
+    }
+    localStorage.removeItem('ukur_data_' + ph);
+  } catch (e) {}
+}
+function isBlankApp() {
+  const p = state.profile;
+  return !p.bizName && !p.ownerName && !p.nik && state.transactions.length === 0;
+}
+function startApp(ph, isNew) {
+  STORAGE_KEY = 'ukur_data_' + ph;
+  currentUser = ph;
+  state = loadState();
+  if (!state.profile.phone) state.profile.phone = ph;
+  saveState();
+  document.body.classList.remove('locked');
+  document.getElementById('gPass').value = '';
+  currentTab = (isNew || isBlankApp()) ? 'guide' : 'home';
+  syncHeader();
+  render();
+  const app = document.getElementById('app');
+  app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  if (isNew) toast('Akun dibuat. Ikuti panduan langkah demi langkah.', 'ok');
+}
+function logout() {
+  if (document.getElementById('drawer').classList.contains('open')) toggleDrawer();
+  try { localStorage.removeItem(SES_KEY); sessionStorage.removeItem(SES_KEY); } catch (e) {}
+  STORAGE_KEY = null; currentUser = null; pendingMedia = null;
+  state = defaultState();
+  document.body.classList.add('locked');
+  document.getElementById('gPass').value = '';
+  gateHint();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+async function wipeData() {
+  if (!confirm('Hapus SEMUA data usaha di akun ini (profil, kas, bukti, checklist)? Tidak bisa dibatalkan.\nSebaiknya tekan Cadangkan dulu.')) return;
+  for (const t of state.transactions) {
+    if (t.proof && t.proof.mediaId) { try { await deleteMediaFromDB(t.proof.mediaId); } catch (e) {} }
+  }
+  const keep = { theme: state.theme, color: state.color, colorChosen: state.colorChosen };
+  state = { ...defaultState(), ...keep };
+  state.profile.phone = currentUser || '';
+  saveState();
+  toast('Data akun dikosongkan.', 'ok');
+  go('guide', true);
+}
+
+// ===== PWA =====
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstall = e;
+  const b = document.getElementById('installBtn');
+  if (b) b.style.display = 'block';
+});
+window.addEventListener('appinstalled', () => { toast('U-Kur terpasang di layar utama.', 'ok'); });
+async function installPWA() {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  try { await deferredInstall.userChoice; } catch (e) {}
+  deferredInstall = null;
+  const b = document.getElementById('installBtn');
+  if (b) b.style.display = 'none';
+}
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+
+// ===== Cetak berbayar (simulasi) =====
+const PRINT_PRICE = 15000;
+function isPaid() { return !!(state.payment && state.payment.until > Date.now()); }
+function plafonTxt() { return Number(state.sim.amount) > 0 ? rp(state.sim.amount) : 'Belum diisi'; }
+function printReadiness() {
+  const p = state.profile, miss = [];
+  if (!p.bizName) miss.push('Nama usaha');
+  if (!p.ownerName) miss.push('Nama pemilik');
+  if (!/^\d{16}$/.test(p.nik || '')) miss.push('NIK 16 digit');
+  if (!(Number(p.monthsActive) > 0)) miss.push('Lama usaha');
+  if (!(Number(state.sim.amount) > 0)) miss.push('Plafon pengajuan (menu Simulasi)');
+  return miss;
+}
+function printBarHTML(miss, paid) {
+  const until = paid ? new Date(state.payment.until).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+  return `
+    ${miss.length ? `<div class="card no-print" style="border-left:4px solid var(--warn);">
+      <div class="sec-title"><span>⚠️ Lengkapi dulu sebelum mencetak</span></div>
+      <div style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">${miss.join(' • ')}</div>
+      <button class="btn-soft" onclick="go('guide')">📘 Buka Panduan</button>
+    </div>` : ''}
+    <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+      <span style="font-size:13px; color:var(--muted);">${paid ? `✅ Lunas • cetak ulang berlaku s.d. ${until}` : 'Pratinjau Rapor A4 (cetak setelah pembayaran)'}</span>
+      ${paid
+        ? `<button class="btn" onclick="doPrint()">🖨️ Cetak / Simpan PDF</button>`
+        : `<button class="btn" onclick="openPay()" ${miss.length ? 'disabled' : ''}>💳 Bayar & Cetak (${rp(PRINT_PRICE)})</button>`}
+    </div>`;
+}
+function doPrint() {
+  if (!isPaid()) { openPay(); return; }
+  window.print();
+}
+function openPay() {
+  const miss = printReadiness();
+  if (miss.length) { toast('Lengkapi dulu: ' + miss.join(', ') + '.', 'bad'); return; }
+  document.getElementById('payBody').innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong style="font-size:14.5px;">💳 Pembayaran Cetak Rapor A4</strong>
+      <button class="icon-btn" style="width:34px;height:34px;" onclick="closePay()">✕</button>
+    </div>
+    <div class="card-inset" style="margin-bottom:12px;">
+      <div style="font-size:12.5px;">Rapor Kelayakan Usaha + Log Bukti Foto & Video</div>
+      <div style="font-size:22px; font-weight:900; color:var(--accent); margin-top:4px;">${rp(PRINT_PRICE)}</div>
+      <div style="font-size:11.5px; color:var(--muted);">Berlaku 24 jam untuk cetak ulang / simpan PDF.</div>
+    </div>
+    <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:6px;">Metode Pembayaran</div>
+    <label class="pay-opt"><input type="radio" name="payM" value="QRIS" checked> QRIS</label>
+    <label class="pay-opt"><input type="radio" name="payM" value="Transfer Bank"> Transfer Bank / Virtual Account</label>
+    <label class="pay-opt"><input type="radio" name="payM" value="Tunai di Loket KDKMP"> Tunai di loket koperasi (KDKMP)</label>
+    <div style="font-size:11.5px; color:var(--muted); margin:10px 0; line-height:1.5;">
+      🧪 <strong>Mode simulasi:</strong> pembayaran belum terhubung ke penyedia pembayaran, tidak ada uang yang dipotong.<br>
+      ℹ️ Biaya ini hanya untuk layanan cetak rapor U-Kur. <strong>Pengajuan KUR ke koperasi/bank tidak dipungut biaya.</strong>
+    </div>
+    <button class="btn" id="payNowBtn" style="width:100%;" onclick="payNow()">Bayar Sekarang (Simulasi)</button>`;
+  document.getElementById('payModal').classList.add('open');
+}
+function closePay() { document.getElementById('payModal').classList.remove('open'); }
+function payNow() {
+  const btn = document.getElementById('payNowBtn');
+  if (!btn || btn.disabled) return;
+  const method = (document.querySelector('input[name=payM]:checked') || {}).value || 'QRIS';
+  btn.disabled = true; btn.textContent = 'Memproses pembayaran…';
+  setTimeout(() => {
+    state.payment = {
+      code: 'UK-' + Date.now().toString(36).toUpperCase().slice(-6) + Math.floor(Math.random() * 90 + 10),
+      method, amount: PRINT_PRICE, at: Date.now(), until: Date.now() + 24 * 3600 * 1000
+    };
+    saveState();
+    closePay();
+    render();
+    toast('Pembayaran berhasil (simulasi). Rapor siap dicetak.', 'ok');
+  }, 1100);
+}
+
+// ===== Panduan =====
+function guideHTML(m) {
+  const p = state.profile, amt = Number(state.sim.amount) || 0, tx = state.transactions;
+  const profileDone = !!(p.bizName && p.ownerName && /^\d{16}$/.test(p.nik || '') && Number(p.monthsActive) > 0 && validNib(p.nib));
+  const anyChecks = CHECKLIST_ITEMS.some(i => state.checks[i.id]);
+  const allDocs = CHECKLIST_ITEMS.every(i => state.checks[i.id] || (i.id === 'npwp' && amt > 0 && amt <= 50000000));
+  const steps = [
+    { t: 'Isi Profil & Legalitas Usaha', d: 'Nama usaha, nama pemilik, NIK 16 digit, NIB atau SKU Kelurahan, lama usaha, dan alamat.', time: '± 10 menit',
+      st: profileDone ? 2 : ((p.bizName || p.ownerName || p.nik) ? 1 : 0), tab: 'profile' },
+    { t: 'Catat Pemasukan & Pengeluaran', d: 'Masukkan penjualan dan belanja usaha. Pisahkan dari belanja keluarga. Makin rutin dicatat, makin akurat skor Anda.', time: '± 30 menit (lanjutkan tiap hari)',
+      st: (m.income > 0 && m.expense > 0) ? 2 : (tx.length ? 1 : 0), tab: 'cashbook' },
+    { t: 'Unggah Bukti Foto & Video Belanja', d: 'Saat mencatat pengeluaran, lampirkan foto nota (+3 poin) atau video stok barang (+5 poin). Maksimal +15 poin.', time: '± 5 menit per bukti',
+      st: m.proofPoints >= 15 ? 2 : (m.proofPoints > 0 ? 1 : 0), tab: 'cashbook' },
+    { t: 'Lengkapi Checklist Berkas', d: 'Centang dokumen yang sudah siap: e-KTP, KK, NIB/SKU, foto tempat usaha, mutasi rekening 3 bulan, dan NPWP (wajib bila plafon di atas Rp50 juta).', time: '± 5 menit',
+      st: allDocs ? 2 : (anyChecks ? 1 : 0), tab: 'checklist' },
+    { t: 'Simulasikan Plafon & Angsuran', d: 'Isi plafon, tenor, dan bunga. Pastikan RPC aman (angsuran tidak lebih dari 50% laba bersih per bulan).', time: '± 5 menit',
+      st: (amt > 0 && m.monthlyProfit > 0 && m.rpcRatio <= 50) ? 2 : (amt > 0 ? 1 : 0), tab: 'sim' },
+    { t: 'Periksa Skor Kelayakan', d: 'Skor 60 ke atas berstatus Layak dengan Catatan, 80 ke atas Sangat Layak. Lihat komponen yang masih bisa ditambah.', time: '± 5 menit',
+      st: m.totalScore >= 60 ? 2 : (m.totalScore > 0 ? 1 : 0), tab: 'home' },
+    { t: 'Cetak Rapor A4 & Serahkan ke Koperasi', d: 'Bayar layanan cetak, lalu cetak atau simpan PDF. Bawa rapor dan berkas asli ke loket Koperasi Desa/Kelurahan Merah Putih.', time: '± 10 menit',
+      st: isPaid() ? 2 : 0, tab: 'print' }
+  ];
+  const done = steps.filter(s => s.st === 2).length;
+  const pct = Math.round(done / steps.length * 100);
+  const badge = st => st === 2 ? '<span class="badge ok">Selesai</span>' : st === 1 ? '<span class="badge warn">Sebagian</span>' : '<span class="badge">Belum</span>';
+  return `
+    <div class="card">
+      <div class="sec-title"><span>📘 Panduan Pengajuan KUR dengan U-Kur</span><span class="badge ${done === steps.length ? 'ok' : 'warn'}">${done}/${steps.length}</span></div>
+      <p style="font-size:13px; color:var(--muted); margin:0 0 10px; line-height:1.5;">Ikuti 7 langkah berikut sampai rapor A4 siap diserahkan ke koperasi. Anda bisa berhenti dan melanjutkan kapan saja, data tersimpan otomatis.</p>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="card">
+      ${steps.map((s, i) => `
+        <div class="step ${s.st === 2 ? 'done' : ''}">
+          <div class="step-no">${s.st === 2 ? '✓' : i + 1}</div>
+          <div style="flex:1; min-width:0;">
+            <h4>${s.t}</h4>
+            <p>${s.d}<br><span style="color:var(--accent); font-weight:700;">⏱ ${s.time}</span></p>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <button class="btn-soft" style="padding:7px 14px;" onclick="go('${s.tab}')">Buka</button>
+              ${badge(s.st)}
+            </div>
+          </div>
+        </div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="sec-title"><span>⏱️ Berapa Lama Menyiapkan Pengajuan?</span></div>
+      <div class="card-inset" style="margin-bottom:10px;">
+        <strong style="font-size:13px;">⚡ Jalur cepat: 1 hari</strong>
+        <div style="font-size:12.5px; color:var(--muted); margin-top:4px; line-height:1.5;">Jika e-KTP, KK, NIB/SKU, mutasi rekening atau catatan kas, serta foto dan video usaha sudah ada, mengisi aplikasi sampai rapor tercetak sekitar 1–2 jam.</div>
+      </div>
+      <div class="card-inset" style="margin-bottom:10px;">
+        <strong style="font-size:13px;">🧰 Jalur lengkap: sekitar 3–7 hari</strong>
+        <div style="font-size:12.5px; color:var(--muted); margin-top:4px; line-height:1.5;">Jika masih mengurus NIB/SKU kelurahan, NPWP, mutasi rekening 3 bulan dari bank, atau mengumpulkan foto dan video belanja dari aktivitas usaha harian.</div>
+      </div>
+      <div style="font-size:11.5px; color:var(--muted); line-height:1.5;">Ini estimasi waktu persiapan berkas oleh pemohon. Lama pemeriksaan di koperasi dan keputusan bank penyalur mengikuti ketentuan masing-masing.</div>
+    </div>
+    <div class="card">
+      <div class="sec-title"><span>📋 Syarat Umum KUR (Bank Penyalur)</span></div>
+      <ul style="margin:0; padding-left:18px; font-size:12.5px; line-height:1.7; color:var(--muted);">
+        <li>Usaha produktif dan sudah berjalan minimal 6 bulan.</li>
+        <li>e-KTP dan Kartu Keluarga (buku nikah bila sudah menikah).</li>
+        <li>NIB atau Surat Keterangan Usaha dari kelurahan.</li>
+        <li>NPWP bila plafon di atas Rp50 juta.</li>
+        <li>Foto tempat usaha; tidak ada catatan kredit macet (SLIK).</li>
+      </ul>
+      <div style="font-size:11.5px; color:var(--muted); margin-top:8px;">Syarat dapat berbeda antar bank. Tanyakan ke petugas koperasi atau bank penyalur.</div>
+    </div>
+    <div class="card" style="border-left:4px solid var(--warn);">
+      <div class="sec-title"><span>⚠️ Penting</span></div>
+      <div style="font-size:12.5px; color:var(--muted); line-height:1.6;">
+        Pengajuan KUR resmi <strong>tidak dipungut biaya</strong>. Biaya di U-Kur hanya untuk layanan cetak rapor. Waspadai pihak mana pun yang meminta uang muka atas nama KUR.
+        Skor U-Kur adalah estimasi pra-skoring, bukan keputusan kredit.
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec-title"><span>📲 Pasang di Layar Utama</span></div>
+      <div style="font-size:12.5px; color:var(--muted); line-height:1.6;">Android (Chrome): menu ⋮ lalu <em>Pasang aplikasi</em>, atau tombol “Pasang Aplikasi” di menu U-Kur. iPhone (Safari): tombol Bagikan lalu <em>Tambah ke Layar Utama</em>.</div>
+    </div>`;
+}
+
+function mergeState(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('format');
+  const d = defaultState();
+  const s = { ...d, ...o };
+  s.profile = { ...d.profile, ...(o.profile || {}) };
+  s.sim = { ...d.sim, ...(o.sim || {}) };
+  s.checks = { ...d.checks, ...(o.checks || {}) };
+  s.transactions = Array.isArray(o.transactions) ? o.transactions : d.transactions;
+  if (!s.colorChosen || !COLORS.some(c => c.id === s.color)) s.color = 'merahputih';
+  return s;
+}
+
+function loadState() {
+  try {
+    if (!STORAGE_KEY) return defaultState();
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    return mergeState(JSON.parse(raw));
+  } catch (e) {
+    return defaultState();
+  }
+}
+
+function saveState() {
+  try {
+    if (STORAGE_KEY) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    toast('Penyimpanan perangkat penuh. Cadangkan data lalu hapus bukti lama.', 'bad');
+  }
+  syncHeader();
+}
+
+function openMediaDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(DB_STORE)) {
+        db.createObjectStore(DB_STORE, { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function saveMediaToDB(id, record) {
+  const db = await openMediaDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(DB_STORE, 'readwrite');
+    tx.objectStore(DB_STORE).put({ id, ...record });
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function getMediaFromDB(id) {
+  const db = await openMediaDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(DB_STORE, 'readonly');
+    const req = tx.objectStore(DB_STORE).get(id);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function deleteMediaFromDB(id) {
+  const db = await openMediaDB();
+  return new Promise((resolve) => {
+    const tx = db.transaction(DB_STORE, 'readwrite');
+    tx.objectStore(DB_STORE).delete(id);
+    tx.oncomplete = () => resolve(true);
+  });
+}
+
+function compressImage(file) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxW = 960;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.78));
+      };
+      img.onerror = () => resolve(null);
+      img.src = e.target.result;
+    };
+    reader.onerror = () => resolve(null);
+    reader.readAsDataURL(file);
+  });
+}
+
+function calcMetrics() {
+  const income = state.transactions.filter(t => t.type === 'in').reduce((s, t) => s + Number(t.amount || 0), 0);
+  const expense = state.transactions.filter(t => t.type === 'out').reduce((s, t) => s + Number(t.amount || 0), 0);
+  const netProfit = Math.max(0, income - expense);
+
+  const expenseTx = state.transactions.filter(t => t.type === 'out');
+  const verifiedProofs = expenseTx.filter(t => t.proof && t.proof.hasMedia);
+  const photoCount = verifiedProofs.filter(t => t.proof.mediaType === 'image').length;
+  const videoCount = verifiedProofs.filter(t => t.proof.mediaType === 'video').length;
+
+  const proofPoints = Math.min(15, (photoCount * 3) + (videoCount * 5));
+
+  const P = Number(state.sim.amount) || 0;
+  const n = Number(state.sim.tenor) || 12;
+  const rateYear = (state.sim.rate === '' || state.sim.rate == null || !Number.isFinite(Number(state.sim.rate))) ? 6 : Number(state.sim.rate);
+  const monthlyRate = (rateYear / 100) / 12;
+  const installment = Math.round(monthlyRate > 0 ? (P * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -n)) : (P / n));
+  // Angsuran dibandingkan dengan laba bersih per BULAN (rata-rata dari bulan yang tercatat)
+  const monthsRecorded = Math.max(1, new Set(state.transactions.map(t => String(t.date || '').slice(0, 7)).filter(Boolean)).size);
+  const monthlyProfit = Math.round(netProfit / monthsRecorded);
+  // Dibulatkan 1 desimal agar angka tampil, kategori, dan skor selalu sama
+  const rpcRatio = monthlyProfit > 0 ? Math.round((installment / monthlyProfit) * 1000) / 10 : 999;
+
+  let profilePts = 0;
+  const m = Number(state.profile.monthsActive || 0);
+  if (m >= 24) profilePts += 15;
+  else if (m >= 12) profilePts += 12;
+  else if (m >= 6) profilePts += 8;
+  else if (m >= 1) profilePts += 3;
+  if (validNib(state.profile.nib)) profilePts += 10;
+
+  let cashPts = 0;
+  if (income > 0 && netProfit > 0) {
+    const margin = (netProfit / income) * 100;
+    cashPts = margin >= 25 ? 20 : margin >= 15 ? 16 : 12;
+  } else if (income > 0) {
+    cashPts = 7;
+  }
+
+  let rpcPts = 0;
+  if (monthlyProfit > 0 && P > 0) {
+    if (rpcRatio <= 35) rpcPts = 15;
+    else if (rpcRatio <= 50) rpcPts = 12;
+    else if (rpcRatio <= 70) rpcPts = 7;
+    else rpcPts = 3;
+  }
+
+  const docPts = CHECKLIST_ITEMS.reduce((sum, item) => sum + (state.checks[item.id] ? item.pts : 0), 0);
+  const totalScore = Math.min(100, profilePts + cashPts + rpcPts + docPts + proofPoints);
+
+  let statusLabel = 'Perlu Dilengkapi';
+  let statusClass = 'bad';
+  if (totalScore >= 80) { statusLabel = 'Sangat Layak KUR'; statusClass = 'ok'; }
+  else if (totalScore >= 60) { statusLabel = 'Layak dengan Catatan'; statusClass = 'warn'; }
+
+  return {
+    income, expense, netProfit, monthlyProfit, monthsRecorded,
+    verifiedCount: verifiedProofs.length,
+    photoCount, videoCount, proofPoints,
+    installment, rpcRatio, hasPlafon: P > 0,
+    profilePts, cashPts, rpcPts, docPts,
+    totalScore, statusLabel, statusClass
+  };
+}
+
+function rp(num) {
+  return 'Rp ' + Math.round(num || 0).toLocaleString('id-ID');
+}
+
+function initials(name) {
+  return (name || 'U-K').split(' ').slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'U-K';
+}
+
+function syncHeader() {
+  document.body.setAttribute('data-theme', state.theme);
+  document.body.setAttribute('data-color', state.color);
+  document.getElementById('themeBtn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+  document.getElementById('topBizSub').textContent = state.profile.bizName || 'Rapor Kelayakan Usaha';
+  document.getElementById('drawerBizTitle').textContent = state.profile.bizName || 'Usaha UMKM';
+  document.getElementById('drawerOwnerSub').textContent = state.profile.ownerName || 'Pemilik Usaha';
+
+  document.getElementById('navList').innerHTML = NAV_ITEMS.map(item => `
+    <button class="nav-item ${currentTab === item.id ? 'active' : ''}" onclick="go('${item.id}', true)">
+      <span>${item.icon}</span>
+      <span>${item.label}</span>
+    </button>
+  `).join('');
+
+  document.getElementById('swatchRow').innerHTML = COLORS.map(c => `
+    <button class="swatch ${state.color === c.id ? 'active' : ''}"
+            style="background:${c.hex}"
+            onclick="setColor('${c.id}')"
+            title="${c.id}"></button>
+  `).join('');
+}
+
+function toggleDrawer() {
+  document.getElementById('drawer').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open');
+}
+
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  saveState();
+}
+
+function setColor(c) {
+  state.color = c;
+  state.colorChosen = true;
+  saveState();
+}
+
+function go(tab, closeMenu = false) {
+  currentTab = tab;
+  pendingMedia = null;
+  if (closeMenu && document.getElementById('drawer').classList.contains('open')) toggleDrawer();
+  syncHeader();
+  render();
+  const app = document.getElementById('app');
+  app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  closeMediaModal();
+  closePay();
+  if (document.getElementById('drawer').classList.contains('open')) toggleDrawer();
+});
+
+async function handleMediaSelect(file) {
+  if (!file) return;
+  const isImage = file.type.startsWith('image/');
+  const isVideo = file.type.startsWith('video/');
+
+  if (!isImage && !isVideo) {
+    toast('Format tidak didukung. Pilih Foto (JPG/PNG/WEBP) atau Video (MP4/MOV/WEBM).', 'bad');
+    return;
+  }
+  if (isVideo && file.size > 35 * 1024 * 1024) {
+    toast('Ukuran video maksimal 35 MB agar tetap lancar disimpan offline.', 'bad');
+    return;
+  }
+
+  const previewBox = document.getElementById('proofPreviewArea');
+  if (previewBox) previewBox.innerHTML = '<div style="padding:14px;color:#fff;font-size:12px;">Memproses bukti pembelanjaan...</div>';
+
+  if (isImage) {
+    const compressedUrl = await compressImage(file);
+    if (!compressedUrl) {
+      toast('Foto tidak bisa dibaca. Coba foto lain.', 'bad');
+      if (previewBox) previewBox.innerHTML = '';
+      return;
+    }
+    pendingMedia = { mediaType: 'image', fileName: file.name, dataUrl: compressedUrl, blob: null, hash: hashStr(compressedUrl) };
+    if (isDuplicateProof(pendingMedia.hash)) {
+      toast('Foto ini sudah pernah diunggah. Gunakan foto lain.', 'bad');
+      clearPendingMedia();
+      return;
+    }
+    if (previewBox) previewBox.innerHTML = `<img src="${compressedUrl}" alt="Pratinjau Bukti Belanja">`;
+  } else {
+    const objectUrl = URL.createObjectURL(file);
+    pendingMedia = { mediaType: 'video', fileName: file.name, dataUrl: null, blob: file, hash: hashStr(file.name + '|' + file.size + '|' + file.lastModified) };
+    if (isDuplicateProof(pendingMedia.hash)) {
+      toast('Video ini sudah pernah diunggah. Gunakan video lain.', 'bad');
+      clearPendingMedia();
+      return;
+    }
+    if (previewBox) previewBox.innerHTML = `<video src="${objectUrl}" controls playsinline></video>`;
+  }
+
+  const badgeEl = document.getElementById('proofBonusBadge');
+  if (badgeEl) {
+    badgeEl.style.display = 'inline-block';
+    badgeEl.textContent = isVideo
+      ? '🎥 Bukti Video Siap (+5 Poin Verifikasi KUR)'
+      : '📸 Bukti Foto Siap (+3 Poin Verifikasi KUR)';
+  }
+}
+
+function clearPendingMedia() {
+  pendingMedia = null;
+  const previewBox = document.getElementById('proofPreviewArea');
+  const badgeEl = document.getElementById('proofBonusBadge');
+  const fileInp = document.getElementById('txMediaInput');
+  if (previewBox) previewBox.innerHTML = '';
+  if (badgeEl) badgeEl.style.display = 'none';
+  if (fileInp) fileInp.value = '';
+}
+
+async function addTransaction(e) {
+  e.preventDefault();
+  const type = document.getElementById('txType').value;
+  const date = document.getElementById('txDate').value;
+  const category = document.getElementById('txCat').value;
+  const desc = document.getElementById('txDesc').value.trim();
+  const amount = Number(document.getElementById('txAmount').value || 0);
+
+  if (!desc || amount <= 0) {
+    toast('Lengkapi keterangan transaksi dan nominal rupiah yang valid.', 'bad');
+    return;
+  }
+
+  if (type === 'out' && pendingMedia && isDuplicateProof(pendingMedia.hash)) {
+    toast('Bukti ini sudah pernah diunggah. Gunakan foto/video lain.', 'bad');
+    return;
+  }
+
+  const txId = 'tx-' + Date.now();
+  let proofMeta = null;
+
+  if (type === 'out' && pendingMedia) {
+    const mediaId = 'media-' + txId;
+    await saveMediaToDB(mediaId, {
+      mediaType: pendingMedia.mediaType,
+      fileName: pendingMedia.fileName,
+      dataUrl: pendingMedia.dataUrl,
+      blob: pendingMedia.blob
+    });
+    proofMeta = {
+      hasMedia: true,
+      hash: pendingMedia.hash,
+      mediaId: mediaId,
+      mediaType: pendingMedia.mediaType,
+      fileName: pendingMedia.fileName,
+      thumb: pendingMedia.mediaType === 'image' ? pendingMedia.dataUrl : null
+    };
+  }
+
+  state.transactions.unshift({ id: txId, date, type, category, desc, amount, proof: proofMeta });
+  pendingMedia = null;
+  saveState();
+  render();
+  toast('Transaksi tersimpan ke Buku Kas.', 'ok');
+}
+
+async function deleteTransaction(id) {
+  if (!confirm('Hapus transaksi ini?')) return;
+  const target = state.transactions.find(t => t.id === id);
+  if (target && target.proof && target.proof.mediaId) {
+    await deleteMediaFromDB(target.proof.mediaId);
+  }
+  state.transactions = state.transactions.filter(t => t.id !== id);
+  saveState();
+  render();
+}
+
+async function openProofModal(txId) {
+  const tx = state.transactions.find(t => t.id === txId);
+  if (!tx || !tx.proof) return;
+
+  const modal = document.getElementById('mediaModal');
+  const body = document.getElementById('modalBody');
+  document.getElementById('modalTitle').textContent = tx.proof.mediaType === 'video'
+    ? '🎥 Bukti Video Pembelanjaan (+5 Poin)'
+    : '📸 Bukti Foto Pembelanjaan (+3 Poin)';
+  document.getElementById('modalMeta').textContent = `${esc(tx.date)} • ${esc(tx.category)} — ${esc(tx.desc)} (${rp(tx.amount)})`;
+  body.innerHTML = '<div style="padding:20px;color:var(--muted);">Memuat media...</div>';
+  modal.classList.add('open');
+
+  const record = await getMediaFromDB(tx.proof.mediaId);
+  if (!record) {
+    body.innerHTML = tx.proof.thumb
+      ? `<img src="${tx.proof.thumb}" style="max-width:100%;max-height:62vh;border-radius:12px;">`
+      : '<div style="padding:16px;">File media tersimpan di perangkat asal saat dicadangkan.</div>';
+    return;
+  }
+
+  if (record.mediaType === 'image') {
+    body.innerHTML = `<img src="${record.dataUrl}" style="max-width:100%;max-height:62vh;border-radius:12px;">`;
+  } else if (record.blob) {
+    body.innerHTML = `<video src="${URL.createObjectURL(record.blob)}" controls autoplay playsinline style="max-width:100%;max-height:62vh;border-radius:12px;"></video>`;
+  }
+}
+
+function closeMediaModal() {
+  document.getElementById('modalBody').innerHTML = '';
+  document.getElementById('mediaModal').classList.remove('open');
+}
+
+const CATS = {
+  out: ['Pembelian Stok / Bahan Baku', 'Pembelian Peralatan / Mesin Usaha', 'Biaya Operasional & Kemasan'],
+  in: ['Penjualan Harian / Grosir', 'Pendapatan Usaha Lainnya']
+};
+function catOptions(type) {
+  return CATS[type].map(c => `<option>${c}</option>`).join('');
+}
+
+function toggleProofSection() {
+  const type = document.getElementById('txType').value;
+  document.getElementById('txCat').innerHTML = catOptions(type);
+  const box = document.getElementById('proofUploadWrapper');
+  if (box) box.style.display = type === 'out' ? 'block' : 'none';
+}
+
+function render() {
+  const y = window.scrollY;
+  renderView();
+  window.scrollTo({ top: y, behavior: 'instant' });
+}
+
+function renderView() {
+  const app = document.getElementById('app');
+  const m = calcMetrics();
+  const p = state.profile;
+
+  if (currentTab === 'guide') {
+    app.innerHTML = guideHTML(m);
+  } else if (currentTab === 'home') {
+    app.innerHTML = `
+      <div class="dash-hero">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <div>
+            <div style="font-size:11px; font-weight:800; letter-spacing:.8px; opacity:.9;">DASBOR RESMI APLIKASI</div>
+            <div style="font-size:21px; font-weight:900; margin:2px 0;">U-Kur</div>
+            <div style="font-size:12.5px; opacity:.92;">${p.bizName ? esc(p.bizName) + ' • Pemilik: ' + esc(p.ownerName) : 'Lengkapi profil usaha untuk memulai'}</div>
+          </div>
+          <div style="background:rgba(255,255,255,.18); padding:10px 14px; border-radius:14px; text-align:center;">
+            <div style="font-size:10.5px; opacity:.9;">SKOR KUR</div>
+            <div style="font-size:22px; font-weight:900;">${m.totalScore}</div>
+          </div>
+        </div>
+      </div>
+
+      ${isBlankApp() ? `<div class="card"><div class="sec-title"><span>👋 Selamat datang di U-Kur</span></div><p style="font-size:13px; color:var(--muted); margin:0 0 12px; line-height:1.5;">Aplikasi masih kosong. Ikuti panduan 7 langkah sampai rapor A4 siap diserahkan ke koperasi.</p><button class="btn" onclick="go('guide')">📘 Mulai dengan Panduan</button></div>` : ''}
+
+      <div class="card">
+        <div class="sec-title">
+          <span>🎯 Status Kelayakan Pengajuan KUR</span>
+          <span class="badge ${m.statusClass}">${m.statusLabel}</span>
+        </div>
+        <div style="display:flex; align-items:baseline; justify-content:space-between;">
+          <div style="font-size:32px; font-weight:900; color:var(--accent);">${m.totalScore}<span style="font-size:15px; color:var(--muted);">/100 Poin</span></div>
+          <div style="font-size:12px; color:var(--muted);">Plafon Target: <strong>${plafonTxt()}</strong></div>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${m.totalScore}%"></div></div>
+        <div style="font-size:12px; color:var(--muted); margin-top:6px;">
+          Bonus Bukti Belanja: <strong style="color:var(--ok);">+${m.proofPoints} / 15 Poin</strong>
+          (${m.photoCount} Foto, ${m.videoCount} Video Pembelanjaan Terverifikasi)
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:16px;">
+        <div class="card" style="margin:0;">
+          <div class="stat-lbl">Total Pemasukan</div>
+          <div class="stat-val" style="color:var(--ok);">${rp(m.income)}</div>
+        </div>
+        <div class="card" style="margin:0;">
+          <div class="stat-lbl">Total Pembelanjaan</div>
+          <div class="stat-val" style="color:var(--bad);">${rp(m.expense)}</div>
+        </div>
+        <div class="card" style="margin:0;">
+          <div class="stat-lbl">Laba Bersih Usaha</div>
+          <div class="stat-val">${rp(m.netProfit)}</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title">
+          <span>📸 Tambah Poin dengan Bukti Belanja</span>
+          <span class="badge ok">+3 Foto / +5 Video</span>
+        </div>
+        <p style="font-size:13px; color:var(--muted); margin:0 0 12px;">
+          Unggah foto nota/barang atau video pendek pembelanjaan stok & peralatan usaha untuk mendongkrak skor kelayakan survei bank hingga <strong>+15 poin</strong>.
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" onclick="go('cashbook')">🧾 Catat Belanja & Tarik Bukti</button>
+          <button class="btn-soft" onclick="go('print')">🖨️ Lihat Rapor Cetak A4</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title"><span>📋 Rincian Komponen Penilaian</span></div>
+        ${scoreRow('1. Legalitas & Lama Usaha', m.profilePts, 25)}
+        ${scoreRow('2. Kelengkapan Berkas Pengajuan', m.docPts, 25)}
+        ${scoreRow('3. Margin & Arus Kas Usaha', m.cashPts, 20)}
+        ${scoreRow('4. Kapasitas Angsuran (RPC)', m.rpcPts, 15)}
+        ${scoreRow('5. Bukti Foto & Video Belanja', m.proofPoints, 15)}
+      </div>
+    `;
+  } else if (currentTab === 'profile') {
+    app.innerHTML = `
+      <div class="card" style="background:linear-gradient(135deg, var(--accent), var(--accent-2)); color:#fff;">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div style="width:54px;height:54px;border-radius:16px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-weight:900;font-size:20px;">
+            ${esc(initials(p.bizName))}
+          </div>
+          <div>
+            <div style="font-size:11px; opacity:.85; letter-spacing:.5px;">KARTU IDENTITAS — U-KUR</div>
+            <div style="font-size:18px; font-weight:900;">${esc(p.bizName) || 'Nama Usaha'}</div>
+            <div style="font-size:12.5px; opacity:.92;">Pemilik: ${esc(p.ownerName) || '-'} • NIB: ${esc(p.nib) || '-'}</div>
+          </div>
+        </div>
+      </div>
+
+      <form class="card" onsubmit="saveProfileForm(event)">
+        <div class="sec-title"><span>🏪 Data Profil & Legalitas UMKM</span></div>
+        <div class="grid-2">
+          <div class="field"><label>Nama Usaha / Toko</label><input class="input" id="pBiz" value="${esc(p.bizName)}" required></div>
+          <div class="field"><label>Nama Pemilik (Sesuai e-KTP)</label><input class="input" id="pOwner" value="${esc(p.ownerName)}" required></div>
+          <div class="field"><label>NIK Pemilik</label><input class="input" id="pNik" inputmode="numeric" maxlength="16" value="${esc(p.nik)}"></div>
+          <div class="field"><label>Nomor Induk Berusaha (NIB / SKU)</label><input class="input" id="pNib" value="${esc(p.nib)}"></div>
+          <div class="field"><label>Bidang / Sektor Usaha</label><input class="input" id="pSector" value="${esc(p.sector)}"></div>
+          <div class="field"><label>Lama Usaha Berjalan (Bulan)</label><input class="input" type="number" min="1" id="pMonths" placeholder="Contoh: 18" value="${p.monthsActive || ''}" required></div>
+        </div>
+        <div class="field"><label>Nomor WhatsApp / Telepon Aktif</label><input class="input" id="pPhone" value="${esc(p.phone)}"></div>
+        <div class="field"><label>Alamat Lengkap Lokasi Usaha</label><textarea class="input" rows="2" id="pAddr">${esc(p.address)}</textarea></div>
+        <button class="btn" type="submit">💾 Simpan Profil Usaha</button>
+      </form>
+    `;
+  } else if (currentTab === 'cashbook') {
+    const today = localISO();
+    app.innerHTML = `
+      <form class="card" onsubmit="addTransaction(event)">
+        <div class="sec-title">
+          <span>🧾 Catat Transaksi & Tarik Bukti Belanja</span>
+          <span class="badge ok">+${m.proofPoints}/15 Poin Bukti</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Jenis Transaksi</label>
+            <select id="txType" onchange="toggleProofSection()">
+              <option value="out">Pembelanjaan / Pengeluaran Usaha (Dapat Poin Bukti)</option>
+              <option value="in">Pemasukan / Omzet Penjualan</option>
+            </select>
+          </div>
+          <div class="field"><label>Tanggal Transaksi</label><input class="input" type="date" id="txDate" value="${today}" required></div>
+          <div class="field">
+            <label>Kategori</label>
+            <select id="txCat">${catOptions('out')}</select>
+          </div>
+          <div class="field"><label>Nominal (Rp)</label><input class="input" type="number" min="1000" step="500" id="txAmount" placeholder="Contoh: 1500000" required></div>
+        </div>
+
+        <div class="field"><label>Keterangan Barang / Transaksi</label><input class="input" id="txDesc" placeholder="Contoh: Kulakan 20 karung beras & minyak goreng di agen" required></div>
+
+        <div class="field" id="proofUploadWrapper">
+          <label>Bukti Foto Nota / Barang atau Video Pembelanjaan (Penambah Poin KUR)</label>
+          <div class="dropzone" id="proofDropzone"
+               onclick="document.getElementById('txMediaInput').click()"
+               ondragover="event.preventDefault(); this.classList.add('dragover');"
+               ondragleave="this.classList.remove('dragover');"
+               ondrop="event.preventDefault(); this.classList.remove('dragover'); handleMediaSelect(event.dataTransfer.files[0]);">
+            <div style="font-size:24px; margin-bottom:4px;">📸 🎥</div>
+            <div style="font-weight:700; font-size:13px;">Tarik (Drag & Drop) atau Ketuk untuk Unggah Foto / Video</div>
+            <div style="font-size:11.5px; color:var(--muted); margin-top:3px;">
+              Foto Nota/Stok = <strong>+3 Poin</strong> • Video Proses Belanja/Bongkar Stok = <strong>+5 Poin</strong>
+            </div>
+            <input type="file" id="txMediaInput" accept="image/*,video/*" onclick="event.stopPropagation()" onchange="handleMediaSelect(this.files[0])" hidden>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+            <span id="proofBonusBadge" class="badge ok" style="display:none;"></span>
+            <button type="button" class="btn-soft" style="padding:5px 10px; font-size:11.5px;" onclick="clearPendingMedia()">Hapus Lampiran</button>
+          </div>
+          <div id="proofPreviewArea" class="media-preview"></div>
+        </div>
+
+        <button class="btn" type="submit">➕ Simpan ke Buku Kas</button>
+      </form>
+
+      <div class="card">
+        <div class="sec-title">
+          <span>📚 Riwayat Arus Kas & Bukti Terlampir</span>
+          <span class="badge">${m.verifiedCount} Bukti Valid</span>
+        </div>
+        ${state.transactions.length === 0 ? `<div class="card-inset" style="font-size:12.5px; color:var(--muted);">Belum ada transaksi. Catat pemasukan dan pembelanjaan usaha Anda di formulir di atas.</div>` : ''}
+        ${state.transactions.map(tx => `
+          <div class="tx-item">
+            <div style="display:flex; align-items:center; gap:11px; min-width:0;">
+              ${tx.proof && tx.proof.hasMedia
+                ? `<div class="tx-thumb" onclick="openProofModal('${tx.id}')">
+                    ${tx.proof.mediaType === 'image' && tx.proof.thumb
+                      ? `<img src="${tx.proof.thumb}" style="width:100%;height:100%;object-fit:cover;">`
+                      : `🎥`}
+                   </div>`
+                : `<div class="tx-thumb" style="cursor:default;">${tx.type === 'in' ? '💰' : '🧾'}</div>`
+              }
+              <div style="min-width:0;">
+                <div style="font-weight:700; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(tx.desc)}</div>
+                <div style="font-size:11.5px; color:var(--muted);">
+                  ${esc(tx.date)} • ${esc(tx.category)}
+                  ${tx.proof && tx.proof.hasMedia
+                    ? `<span class="badge ok" style="padding:2px 7px; margin-left:4px; cursor:pointer;" onclick="openProofModal('${tx.id}')">
+                        ${tx.proof.mediaType === 'video' ? '🎥 Video (+5 Poin)' : '📸 Foto (+3 Poin)'}
+                       </span>`
+                    : (tx.type === 'out' ? `<span style="color:var(--warn);"> • Tanpa bukti foto/video</span>` : '')
+                  }
+                </div>
+              </div>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <div style="font-weight:800; font-size:13.5px; color:${tx.type === 'in' ? 'var(--ok)' : 'var(--bad)'};">
+                ${tx.type === 'in' ? '+' : '-'}${rp(tx.amount)}
+              </div>
+              <button onclick="deleteTransaction('${tx.id}')" style="border:none;background:none;color:var(--muted);font-size:11px;cursor:pointer;padding:2px 0;">Hapus</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } else if (currentTab === 'sim') {
+    const s = state.sim;
+    app.innerHTML = `
+      <div class="card">
+        <div class="sec-title"><span>🧮 Simulasi Plafon & Angsuran KUR</span></div>
+        <div class="grid-3">
+          <div class="field"><label>Plafon Pinjaman (Rp)</label><input class="input" type="number" inputmode="numeric" step="1000000" min="5000000" max="500000000" placeholder="Contoh: 25000000" value="${s.amount || ''}" oninput="simLive('amount', this.value)" onchange="simCommit('amount', this)"></div>
+          <div class="field">
+            <label>Tenor (Bulan)</label>
+            <select onchange="simCommit('tenor', this)">
+              ${[12, 18, 24, 36, 48, 60].map(t => `<option value="${t}" ${Number(s.tenor)===t?'selected':''}>${t} Bulan</option>`).join('')}
+            </select>
+          </div>
+          <div class="field"><label>Suku Bunga KUR (% / Tahun)</label><input class="input" type="number" inputmode="decimal" step="0.5" min="0" max="30" value="${s.rate}" oninput="simLive('rate', this.value)" onchange="simCommit('rate', this)"></div>
+        </div>
+        <div style="font-size:11.5px; color:var(--muted); line-height:1.5; margin:2px 0 6px;">ℹ️ KUR Super Mikro (sampai Rp10 juta) umumnya berbunga 3% per tahun; KUR Mikro dan Kecil 6% per tahun (ketentuan 2026, dapat berubah). Pastikan ke bank penyalur.</div>
+        <div id="simResult" style="margin-top:8px;">${simResultHTML(m)}</div>
+      </div>
+    `;
+  } else if (currentTab === 'checklist') {
+    app.innerHTML = `
+      <div class="card">
+        <div class="sec-title">
+          <span>✅ Checklist Berkas & Bukti Verifikasi KUR</span>
+          <span class="badge ${m.statusClass}">${m.totalScore} / 100 Poin</span>
+        </div>
+        ${CHECKLIST_ITEMS.map(item => `
+          <label class="tx-item" style="cursor:pointer;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <input type="checkbox" ${state.checks[item.id] ? 'checked' : ''} onchange="toggleCheck('${item.id}', this.checked)" style="width:18px; height:18px; accent-color:var(--accent);">
+              <span style="font-size:13.5px; font-weight:600;">${item.label}</span>
+            </div>
+            <span class="badge">+${item.pts} Poin</span>
+          </label>
+        `).join('')}
+
+        <div class="tx-item" style="background:var(--accent-soft);">
+          <div>
+            <div style="font-weight:800; font-size:13.5px;">📸🎥 Bukti Foto & Video Pembelanjaan Usaha</div>
+            <div style="font-size:12px; color:var(--muted);">Tercatat ${m.photoCount} foto & ${m.videoCount} video pembelanjaan pada Buku Kas</div>
+          </div>
+          <span class="badge ok">+${m.proofPoints} / 15 Poin</span>
+        </div>
+      </div>
+    `;
+  } else if (currentTab === 'print') {
+    const verifiedTx = state.transactions.filter(t => t.type === 'out' && t.proof && t.proof.hasMedia);
+    const miss = printReadiness();
+    const paid = isPaid();
+    app.innerHTML = `
+      ${paid ? '' : '<div class="wm"><span>PRATINJAU<br>BELUM DIBAYAR</span></div>'}
+      ${printBarHTML(miss, paid)}
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid var(--accent); padding-bottom:12px; margin-bottom:14px;">
+          <div>
+            <div style="font-size:11px; font-weight:800; color:var(--accent); letter-spacing:.6px;">U-KUR — RAPOR KELAYAKAN USAHA</div>
+            <h2 style="margin:3px 0; font-size:20px;">${esc(p.bizName) || '-'}</h2>
+            <div style="font-size:12.5px; color:var(--muted);">${esc(p.sector)} • Lama Usaha: ${p.monthsActive || '-'} Bulan</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:24px; font-weight:900; color:var(--accent);">${m.totalScore}/100</div>
+            <div class="badge ${m.statusClass}">${m.statusLabel}</div>
+            ${paid ? `<div style="font-size:10.5px; color:var(--muted); margin-top:4px;">No. ${state.payment.code} • LUNAS</div>` : ''}
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="card-inset">
+            <div style="font-weight:800; font-size:12.5px; margin-bottom:6px;">I. IDENTITAS PEMOHON</div>
+            <div style="font-size:12.5px;">Nama Pemilik: <strong>${esc(p.ownerName)}</strong></div>
+            <div style="font-size:12.5px;">NIK: ${esc(p.nik) || '-'}</div>
+            <div style="font-size:12.5px;">NIB / SKU: <strong>${esc(p.nib) || '-'}</strong></div>
+            <div style="font-size:12.5px;">Kontak: ${esc(p.phone)}</div>
+            <div style="font-size:12.5px;">Alamat: ${esc(p.address)}</div>
+          </div>
+          <div class="card-inset">
+            <div style="font-weight:800; font-size:12.5px; margin-bottom:6px;">II. RINGKASAN KEUANGAN & PENGAJUAN</div>
+            <div style="font-size:12.5px;">Total Pemasukan Tercatat: <strong>${rp(m.income)}</strong></div>
+            <div style="font-size:12.5px;">Total Pembelanjaan Usaha: <strong>${rp(m.expense)}</strong></div>
+            <div style="font-size:12.5px;">Laba Bersih Usaha: <strong>${rp(m.netProfit)}</strong></div>
+            ${m.monthsRecorded > 1 ? `<div style="font-size:12.5px;">Rata-rata Laba Bersih / Bulan: <strong>${rp(m.monthlyProfit)}</strong> (${m.monthsRecorded} bln)</div>` : ''}
+            <div style="font-size:12.5px;">Plafon KUR Diajukan: <strong>${plafonTxt()}</strong> (${state.sim.tenor} Bln)</div>
+            <div style="font-size:12.5px;">Estimasi Angsuran: <strong>${rp(m.installment)}/bln</strong> (RPC: ${m.monthlyProfit > 0 ? m.rpcRatio.toFixed(1)+'%' : '-'})</div>
+          </div>
+        </div>
+
+        <div style="font-weight:800; font-size:13px; margin-bottom:8px;">
+          III. LOG BUKTI FOTO & VIDEO PEMBELANJAAN USAHA (+${m.proofPoints} POIN VERIFIKASI)
+        </div>
+        ${verifiedTx.length === 0
+          ? `<div class="card-inset" style="font-size:12px; color:var(--muted);">Belum ada lampiran foto/video pembelanjaan yang ditambahkan.</div>`
+          : verifiedTx.map((tx, idx) => `
+            <div class="tx-item" style="margin-bottom:6px;">
+              <div>
+                <strong>${idx + 1}. ${esc(tx.desc)}</strong> (${esc(tx.date)})<br>
+                <span style="font-size:11.5px; color:var(--muted);">
+                  Kategori: ${esc(tx.category)} • Bukti: ${tx.proof.mediaType === 'video' ? 'Video Pembelanjaan (+5 Poin)' : 'Foto Nota/Barang (+3 Poin)'}
+                </span>
+              </div>
+              <div style="font-weight:800;">${rp(tx.amount)}</div>
+            </div>
+          `).join('')
+        }
+
+        <div style="display:flex; justify-content:space-between; margin-top:28px; font-size:12.5px;">
+          <div>
+            <div>Dicetak pada: ${new Date().toLocaleDateString('id-ID', { dateStyle: 'long' })}</div>
+            <div style="color:var(--muted); font-size:11px;">Dokumen pendukung analisis kelayakan kredit U-Kur. Skor ini adalah estimasi pra-skoring dan bukan keputusan kredit bank.</div>
+          </div>
+          <div style="text-align:center; min-width:190px;">
+            <div>Pemohon / Pemilik Usaha,</div>
+            <div style="height:54px;"></div>
+            <div style="font-weight:800; text-decoration:underline;">${esc(p.ownerName)}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+}
+
+function simResultHTML(m) {
+  if (!m.hasPlafon) return `<div class="card-inset" style="font-size:12.5px; color:var(--muted);">Isi plafon pinjaman untuk melihat estimasi angsuran dan RPC.</div>`;
+  const rpcBadge = m.rpcRatio <= 50 ? 'ok' : (m.rpcRatio <= 70 ? 'warn' : 'bad');
+  const rpcText = m.rpcRatio <= 50 ? 'Aman (<= 50% Laba Bersih)' : 'Beban Angsuran Tinggi';
+  return `
+    <div class="grid-2">
+      <div class="stat-box">
+        <div class="stat-lbl">Estimasi Angsuran / Bulan</div>
+        <div class="stat-val" style="color:var(--accent);">${rp(m.installment)}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-lbl">Rasio Kemampuan Bayar (RPC)</div>
+        <div class="stat-val">${m.monthlyProfit > 0 ? m.rpcRatio.toFixed(1) + '%' : 'Belum ada laba'}</div>
+        <div style="margin-top:4px;"><span class="badge ${rpcBadge}">${rpcText}</span></div>
+      </div>
+    </div>
+    <div style="font-size:11.5px; color:var(--muted); margin-top:10px;">
+      Rasio dihitung dari rata-rata laba bersih per bulan: <strong>${rp(m.monthlyProfit)}</strong> (${m.monthsRecorded} bulan pencatatan).
+    </div>`;
+}
+
+function scoreRow(label, pts, max) {
+  const pct = Math.round((pts / max) * 100);
+  return `
+    <div style="margin-bottom:10px;">
+      <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:700;">
+        <span>${label}</span>
+        <span>${pts} / ${max} Poin</span>
+      </div>
+      <div class="bar-track" style="height:8px;"><div class="bar-fill" style="width:${pct}%"></div></div>
+    </div>
+  `;
+}
+
+function saveProfileForm(e) {
+  e.preventDefault();
+  const np = {
+    bizName: document.getElementById('pBiz').value.trim(),
+    ownerName: document.getElementById('pOwner').value.trim(),
+    nik: document.getElementById('pNik').value.trim(),
+    nib: document.getElementById('pNib').value.trim(),
+    sector: document.getElementById('pSector').value.trim(),
+    monthsActive: Number(document.getElementById('pMonths').value || 0),
+    phone: document.getElementById('pPhone').value.trim(),
+    address: document.getElementById('pAddr').value.trim()
+  };
+  if (np.nik && !/^\d{16}$/.test(np.nik)) { toast('NIK harus 16 digit angka.', 'bad'); return; }
+  if (np.nib && !validNib(np.nib)) { toast('NIB harus 13 digit angka (atau isi nomor SKU Kelurahan).', 'bad'); return; }
+  state.profile = np;
+  saveState();
+  toast('Profil & Kartu Usaha berhasil diperbarui.', 'ok');
+  render();
+}
+
+const SIM_LIMITS = { amount: [5000000, 500000000], tenor: [12, 60], rate: [0, 30] };
+const SIM_DEFAULT = { amount: 25000000, tenor: 24, rate: 6 };
+
+function refreshSim() {
+  const box = document.getElementById('simResult');
+  if (box) box.innerHTML = simResultHTML(calcMetrics());
+}
+
+function simLive(key, val) {
+  const n = Number(val);
+  state.sim[key] = (val !== '' && Number.isFinite(n)) ? n : 0;
+  refreshSim();
+}
+
+function simCommit(key, el) {
+  const [lo, hi] = SIM_LIMITS[key];
+  if (key === 'amount' && el.value === '') { state.sim.amount = 0; saveState(); refreshSim(); return; }
+  let n = Number(el.value);
+  let adjusted = false;
+  if (el.value === '' || !Number.isFinite(n)) { n = SIM_DEFAULT[key]; adjusted = true; }
+  if (n < lo) { n = lo; adjusted = true; }
+  if (n > hi) { n = hi; adjusted = true; }
+  el.value = n;
+  state.sim[key] = n;
+  saveState();
+  refreshSim();
+  if (adjusted) toast('Nilai disesuaikan ke batas yang diizinkan.', '');
+}
+
+function toggleCheck(id, val) {
+  state.checks[id] = val;
+  saveState();
+  render();
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Backup-UKur-${localISO()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast('Cadangan data diunduh.', 'ok');
+}
+
+function importBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      state = mergeState(JSON.parse(ev.target.result));
+      saveState();
+      render();
+      toast('Data cadangan berhasil dipulihkan.', 'ok');
+    } catch (err) {
+      toast('File cadangan tidak valid.', 'bad');
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+(function boot() {
+  let ph = null;
+  try { ph = localStorage.getItem(SES_KEY) || sessionStorage.getItem(SES_KEY); } catch (e) {}
+  if (ph && getAccounts()[ph]) startApp(ph, false);
+  else { syncHeader(); gateHint(); }
+})();
+</script>
+</body>
+</html>
