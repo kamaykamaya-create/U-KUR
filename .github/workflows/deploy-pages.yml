@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -24,26 +24,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract ZIP to root and public folder
+      - name: Extract ZIP to _site
         run: |
           mkdir -p _site
           for z in *.zip; do
             [ -e "$z" ] || continue
-            unzip -o "$z" -d .
             unzip -o "$z" -d _site
           done
           rm -rf _site/*.zip _site/.github _site/.git
           touch _site/.nojekyll
-
-      - name: Commit extracted files to repo
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if ! git diff --staged --quiet; then
-            git commit -m "chore: ekstrak otomatis file hasil paket U-Kur"
-            git push
-          fi
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
@@ -53,3 +42,4 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        
